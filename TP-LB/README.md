@@ -50,3 +50,13 @@ Nginx répartit les requêtes en round-robin (une requête sur deux vers chaque 
 
 On le vérifie avec `docker logs -f nginx-lb` : chaque rafraîchissement du navigateur
 produit une requête `GET /` et une requête `GET /favicon.ico`.
+### Q2.4 – Script `stop.sh`
+```bash
+docker stop nginx-lb nginx1 nginx2
+docker network rm tplb
+```
+Les conteneurs ayant été lancés avec `--rm`, `docker stop` les supprime aussi :
+pas besoin de `docker rm`. Les conteneurs sont arrêtés avant de supprimer le réseau,
+car Docker refuse de supprimer un réseau encore utilisé.
+
+On peut désormais relancer proprement le TP avec `bash stop.sh && bash start.sh`.
