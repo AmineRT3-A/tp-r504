@@ -74,3 +74,19 @@ Résultat (`bash boucle.sh | head -6`) : les réponses alternent bien entre les 
 <h1>Hello 2</h1>
 ...
 ```
+### Q2.7 – Pondération 75 % / 25 %
+Dans `tp-A/default.conf`, on ajoute un poids à chaque serveur :
+```nginx
+upstream loadbalancer {
+    server nginx1:80 weight=3;
+    server nginx2:80 weight=1;
+}
+```
+Sur 4 requêtes, nginx1 (port 81) en reçoit 3 (75 %) et nginx2 (port 82) en reçoit 1 (25 %).
+
+Après `bash stop.sh && bash start.sh` (qui reconstruit l'image), `bash compte.sh` donne :
+```
+    375 <h1>Hello 1</h1>
+    125 <h1>Hello 2</h1>
+```
+La répartition est bien de 75 % / 25 %.
