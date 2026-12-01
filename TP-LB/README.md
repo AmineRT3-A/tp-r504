@@ -60,3 +60,17 @@ pas besoin de `docker rm`. Les conteneurs sont arrêtés avant de supprimer le r
 car Docker refuse de supprimer un réseau encore utilisé.
 
 On peut désormais relancer proprement le TP avec `bash stop.sh && bash start.sh`.
+### Q2.5 – Boucle de 500 requêtes (`boucle.sh`)
+```bash
+for i in $(seq 1 500); do
+    curl -s http://localhost:83
+done
+```
+Résultat (`bash boucle.sh | head -6`) : les réponses alternent bien entre les deux serveurs.
+```
+<h1>Hello 1</h1>
+<h1>Hello 2</h1>
+<h1>Hello 1</h1>
+<h1>Hello 2</h1>
+...
+```
