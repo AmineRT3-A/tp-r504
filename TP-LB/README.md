@@ -90,3 +90,13 @@ Après `bash stop.sh && bash start.sh` (qui reconstruit l'image), `bash compte.s
     125 <h1>Hello 2</h1>
 ```
 La répartition est bien de 75 % / 25 %.
+## Partie 3 : Load balancing via Docker Compose
+
+### Q3.1 à Q3.4 – Les applications Flask (`tp-B/app1`, `tp-B/app2`)
+- `app.py` : petite application Flask qui renvoie "serveur 1" (ou "serveur 2").
+  `host='0.0.0.0'` permet d'écouter sur toutes les interfaces du conteneur,
+  sinon nginx ne pourrait pas la joindre.
+- `requirements.txt` : liste des paquets Python à installer par pip (`Flask>=2.2.2`).
+- `Dockerfile` : part de `python:3`, installe les dépendances avec pip, copie le code
+  et lance `python3 app.py`. Le fichier `requirements.txt` est copié avant le reste
+  du code pour profiter du cache de Docker lors des reconstructions.
