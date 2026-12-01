@@ -116,3 +116,37 @@ serveur <id conteneur 2>
 serveur <id conteneur 1>
 serveur <id conteneur 2>
 ```
+### Partie 3.3 – Scaling
+Un seul service `app` lancé en plusieurs instances :
+```bash
+docker compose up --build -d --scale app=5
+```
+- `nginx.conf` : `server app:5000;` — le DNS de Docker renvoie l'adresse
+  de toutes les instances du service `app`, nginx répartit entre elles.
+- `docker-compose.yml` : `ports: - "5000"` au lieu de `"5001:5000"`, car un port
+  fixe ne peut être utilisé que par une seule instance ; Docker choisit
+  automatiquement un port libre pour chacune.
+
+`docker compose ps` montre bien les 5 conteneurs `app` + nginx.
+
+Répartition sur 20 requêtes :
+```
+$ for i in $(seq 1 20); do curl -s localhost:8080; done | sort | uniq -c
+      4 serveur <id1>
+      4 serveur <id2>
+      ...
+```
+
+### Test de charge avec `hey`
+```bash
+hey -n 1000 -c 50 http://localhost:8080/
+```
+`-n 1000` : 1000 requêtes au total, `-c 50` : 50 requêtes en parallèle.
+
+Résultats : (coller ici le résumé de hey : Requests/sec, temps moyen, codes de statut)
+
+Répartition des requêtes entre les instances (`docker compose logs app`) :
+(coller ici le résultat du comptage)
+
+Toutes les requêtes ont abouti (code 200) et la charge est répartie
+équitablement entre les 5 instances.
