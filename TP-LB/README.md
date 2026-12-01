@@ -1,0 +1,52 @@
+# TP Load Balancing – R504
+
+## Partie 2 : Load balancing via des conteneurs "bruts"
+
+### Q2.1 – Dockerfile du load balancer
+Dossier `tp-A` :
+- `default.conf` : configuration nginx avec un bloc `upstream loadbalancer` contenant
+  les deux serveurs `nginx1:80` et `nginx2:80`, et un `proxy_pass` vers ce groupe.
+- `Dockerfile` : part de `nginx:latest` et copie `default.conf` dans `/etc/nginx/conf.d/`.
+
+### Q2.2 – Script `start.sh`
+Le script :
+1. crée le réseau interne `tplb` ;
+2. construit l'image `im-nginx-lb` à partir de `tp-A/Dockerfile` ;
+3. crée les dossiers `shared1` et `shared2` (`mkdir -p` pour éviter une erreur s'ils existent) ;
+4. y place un `index.html` contenant `<h1>Hello 1</h1>` et `<h1>Hello 2</h1>` ;
+5. lance `nginx1` (port 81) et `nginx2` (port 82) en mode détaché (`-d`), avec `--rm`
+   et un bind-mount (`-v`) de `shared1` / `shared2` sur `/usr/share/nginx/html` ;
+6. lance le load balancer `nginx-lb` sur le port 83.
+
+Les trois conteneurs sont connectés au réseau `tplb` (`--network tplb`), ce qui permet
+au load balancer de joindre `nginx1` et `nginx2` par leur nom.
+
+### Q2.3 – Tests
+
+**a) Avec un navigateur**
+- `http://localhost:81` affiche "Hello 1".
+- `http://localhost:82` affiche "Hello 2".
+- `http://localhost:83` affiche toujours le même message, même en rafraîchissant.
+
+**b) Avec curl**
+```
+$ curl localhost:81
+<h1>Hello 1</h1>
+$ curl localhost:82
+<h1>Hello 2</h1>
+$ for i in 1 2 3 4; do curl -s localhost:83; done
+<h1>Hello 2</h1>
+<h1>Hello 1</h1>
+<h1>Hello 2</h1>
+<h1>Hello 1</h1>
+```
+
+**Pourquoi la différence ?**
+Nginx répartit les requêtes en round-robin (une requête sur deux vers chaque serveur).
+- Le navigateur envoie deux requêtes à chaque chargement : la page `/` et l'icône
+  `/favicon.ico`. La page tombe donc toujours sur le même serveur.
+- Le navigateur met aussi la page en cache (réponse `304 Not Modified`).
+- `curl` n'envoie qu'une requête et n'a pas de cache : on voit bien l'alternance.
+
+On le vérifie avec `docker logs -f nginx-lb` : chaque rafraîchissement du navigateur
+produit une requête `GET /` et une requête `GET /favicon.ico`.
