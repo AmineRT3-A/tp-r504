@@ -100,3 +100,19 @@ La répartition est bien de 75 % / 25 %.
 - `Dockerfile` : part de `python:3`, installe les dépendances avec pip, copie le code
   et lance `python3 app.py`. Le fichier `requirements.txt` est copié avant le reste
   du code pour profiter du cache de Docker lors des reconstructions.
+### Partie 3.2 – Simplification (`tp-C`)
+Un seul dossier `appli` est utilisé pour les deux services (`build: ./appli`).
+Pour savoir quel conteneur répond, l'appli renvoie la variable d'environnement
+`HOSTNAME`, qui contient l'identifiant du conteneur :
+```python
+import os
+return 'serveur ' + os.environ.get('HOSTNAME') + '\n'
+```
+Résultat :
+```
+$ for i in 1 2 3 4; do curl -s localhost:8080; done
+serveur <id conteneur 1>
+serveur <id conteneur 2>
+serveur <id conteneur 1>
+serveur <id conteneur 2>
+```
